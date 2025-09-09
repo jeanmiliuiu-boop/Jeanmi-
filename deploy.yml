@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ha-hkpcc-cms-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ha-hkpcc-cms-web
+  template:
+    metadata:
+      labels:
+        app: ha-hkpcc-cms-web
+    spec:
+      containers:
+        - name: nextjs-container
+          image: 379234133905.dkr.ecr.ap-southeast-1.amazonaws.com/hkpcc-cms-web:1.0.0
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nextjs-service
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 3000
+  selector:
+    app: ha-hkpcc-cms-web
